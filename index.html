@@ -1,65 +1,66 @@
 <!DOCTYPE html>
 <html lang="ko">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Easy Talk</title>
-
-    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2급 한자 학습</title>
+<link rel="stylesheet" href="style.css">
 </head>
-
 <body>
+<header>
+  <h1>📚 2급 한자 학습</h1>
+  <p>쓰기·읽기 배정 한자를 익혀보세요</p>
+</header>
 
-    <header>
-        <h1>🗣️ Easy Talk</h1>
-        <p>의사소통 카드</p>
-    </header>
+<nav class="tabs">
+  <button class="tab active" data-view="learnView">한자 학습</button>
+  <button class="tab" data-view="quizView">한자 퀴즈</button>
+  <button class="tab" data-view="wrongView">오답 복습</button>
+</nav>
 
-    <main class="card-grid">
+<main>
+  <section id="learnView" class="view active">
+    <div class="toolbar">
+      <span id="learnCount">학습 1 / 0</span>
+      <button id="shuffleBtn" class="sub-btn">순서 섞기</button>
+    </div>
+    <article class="study-card">
+      <div class="hanja" id="learnHanja">價</div>
+      <div class="reading hidden" id="learnReading">값 가</div>
+      <button id="showReadingBtn" class="primary">훈음 보기</button>
+      <div class="memory-actions">
+        <button id="memorizedBtn" class="good">외웠어요</button>
+        <button id="reviewBtn" class="again">다시 볼게요</button>
+      </div>
+    </article>
+    <div class="navigation">
+      <button id="prevBtn" class="sub-btn">이전</button>
+      <button id="nextBtn" class="sub-btn">다음</button>
+    </div>
+    <p class="saved-info" id="memoryInfo"></p>
+  </section>
 
-    <button class="card" data-text="화장실 가고 싶어요.">
-        <span class="emoji">🚻</span>
-        <span class="text">화장실</span>
-    </button>
+  <section id="quizView" class="view">
+    <div class="toolbar">
+      <span>정답을 선택하세요</span>
+      <button id="quizModeBtn" class="sub-btn">한자 → 훈음</button>
+    </div>
+    <article class="study-card quiz-card">
+      <div class="hanja" id="quizPrompt">價</div>
+      <div id="quizOptions" class="options"></div>
+      <p id="quizFeedback" class="feedback"></p>
+      <button id="nextQuizBtn" class="primary">다음 문제</button>
+    </article>
+  </section>
 
-    <button class="card" data-text="물 마시고 싶어요.">
-        <span class="emoji">💧</span>
-        <span class="text">물</span>
-    </button>
-
-    <button class="card" data-text="배고파요.">
-        <span class="emoji">🍚</span>
-        <span class="text">배고파요</span>
-    </button>
-
-    <button class="card" data-text="힘들어요.">
-        <span class="emoji">😣</span>
-        <span class="text">힘들어요</span>
-    </button>
-
-    <button class="card" data-text="좋아요.">
-        <span class="emoji">🙆</span>
-        <span class="text">좋아요</span>
-    </button>
-
-    <button class="card" data-text="싫어요.">
-        <span class="emoji">🙅</span>            
-        <span class="text">싫어요</span>
-    </button>
-
+  <section id="wrongView" class="view">
+    <div class="toolbar">
+      <span id="wrongCount">오답 0개</span>
+      <button id="retryWrongBtn" class="sub-btn">오답 다시 풀기</button>
+    </div>
+    <div id="wrongList" class="wrong-list"></div>
+  </section>
 </main>
-
-<div id="overlay">
-
-    <div id="overlayEmoji"></div>
-
-    <div id="overlayText"></div>
-
-</div>
-
-    <script src="script.js"></script>
-
+<script src="script.js"></script>
 </body>
-
 </html>
