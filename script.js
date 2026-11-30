@@ -341,7 +341,9 @@ $("prevBtn").onclick=()=>{index=(index-1+deck.length)%deck.length;renderLearn();
 $("nextBtn").onclick=()=>{index=(index+1)%deck.length;renderLearn();};
 $("shuffleBtn").onclick=()=>{shuffle(deck);index=0;renderLearn();};
 
+let quizTimer=null;
 function makeQuiz(){
+  clearTimeout(quizTimer);
   const pool=wrongDeck.length?wrongDeck:HANJA_DATA;
   quizAnswer=pool[Math.floor(Math.random()*pool.length)];
   const distractors=shuffle(HANJA_DATA.filter(x=>x[0]!==quizAnswer[0])).slice(0,3);
@@ -357,6 +359,7 @@ function makeQuiz(){
       if(item[0]===quizAnswer[0]){
         b.classList.add("correct");$("quizFeedback").textContent="정답입니다!";
         saved.wrong=saved.wrong.filter(x=>x!==quizAnswer[0]);
+        quizTimer=setTimeout(makeQuiz,800);
       }else{
         b.classList.add("wrong");$("quizFeedback").textContent=`오답! 정답은 ${quizReverse?quizAnswer[0]:quizAnswer[1]} 입니다.`;
         if(!saved.wrong.includes(quizAnswer[0]))saved.wrong.push(quizAnswer[0]);
