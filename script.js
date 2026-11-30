@@ -304,53 +304,107 @@ const HANJA_DATA = [
 const $ = id => document.getElementById(id);
 const STORE_KEY = "level2HanjaStudy_v1";
 let saved = JSON.parse(localStorage.getItem(STORE_KEY) || '{"known":[],"wrong":[]}');
-let deck = [...HANJA_DATA];
+let filter = "all";          // all | write | read | unknown
+let excludeKnown = true;     // 퀴즈에서 외운 한자 제외
+let deck = [];
 let index = 0;
 let quizReverse = false;
 let quizAnswer = null;
 let wrongDeck = [];
+let quizTimer = null;
 
 function save(){ localStorage.setItem(STORE_KEY, JSON.stringify(saved)); }
 function shuffle(arr){ for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];} return arr; }
 function current(){ return deck[index]; }
+
+// 쓰기/읽기 구분만 적용한 목록
+function byType(){
+  return HANJA_DATA.filter(x=>filter==="write"?x[2]===0:filter==="read"?x[2]===1:true);
+}
+// 필터 전체 적용 목록 (학습용)
+function filtered(){
+  const base=byType();
+  if(filter!=="unknown")return base;
+  const k=new Set(saved.known);
+  return base.filter(x=>!k.has(x[0]));
+}
+function quizPool(){
+  if(wrongDeck.length)return wrongDeck;
+  let p=filtered();
+  if(excludeKnown){const k=new Set(saved.known);p=p.filter(x=>!k.has(x[0]));}
+  return p;
+}
+function renderProgress(){
+  const base=byType();
+  const k=new Set(saved.known);
+  const n=base.filter(x=>k.has(x[0])).length;
+  $("progressText").textContent=`암기 ${n} / ${base.length}`;
+  $("progressFill").style.width=(base.length?n/base.length*100:0)+"%";
+}
+
 function renderLearn(){
-  const item=current(); if(!item)return;
+  const item=current();
+  if(!item){
+    $("learnHanja").textContent="—";
+    $("learnReading").textContent="";
+    $("learnBadge").classList.add("hidden");
+    $("learnCount").textContent="학습 0 / 0";
+    $("memoryInfo").textContent="해당 조건의 한자가 없습니다.";
+    return;
+  }
   $("learnHanja").textContent=item[0];
   $("learnReading").textContent=item[1];
+  $("learnBadge").classList.toggle("hidden",item[2]!==1);
   $("learnReading").classList.add("hidden");
   $("showReadingBtn").textContent="훈음 보기";
   $("learnCount").textContent=`학습 ${index+1} / ${deck.length}`;
   $("memoryInfo").textContent=saved.known.includes(item[0])?"✓ 암기 완료한 한자입니다.":"암기 상태가 저장됩니다.";
 }
 function markKnown(known){
+  if(!deck.length)return;
   const h=current()[0];
   saved.known=saved.known.filter(x=>x!==h);
   if(known)saved.known.push(h);
-  save(); index=(index+1)%deck.length; renderLearn();
+  save(); renderProgress();
+  index=(index+1)%deck.length; renderLearn();
 }
 function showView(id){
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===id));
   document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.view===id));
   if(id==="wrongView")renderWrong();
 }
+function applyFilter(){
+  wrongDeck=[];
+  deck=filtered(); index=0;
+  renderLearn(); makeQuiz(); renderProgress();
+}
 document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>showView(t.dataset.view)));
+$("filterSel").onchange=e=>{filter=e.target.value;applyFilter();};
+$("excludeKnown").onchange=e=>{excludeKnown=e.target.checked;wrongDeck=[];makeQuiz();};
 $("showReadingBtn").onclick=()=>{$("learnReading").classList.remove("hidden");$("showReadingBtn").textContent="훈음 확인 완료";};
 $("memorizedBtn").onclick=()=>markKnown(true);
 $("reviewBtn").onclick=()=>markKnown(false);
-$("prevBtn").onclick=()=>{index=(index-1+deck.length)%deck.length;renderLearn();};
-$("nextBtn").onclick=()=>{index=(index+1)%deck.length;renderLearn();};
+$("prevBtn").onclick=()=>{if(!deck.length)return;index=(index-1+deck.length)%deck.length;renderLearn();};
+$("nextBtn").onclick=()=>{if(!deck.length)return;index=(index+1)%deck.length;renderLearn();};
 $("shuffleBtn").onclick=()=>{shuffle(deck);index=0;renderLearn();};
 
-let quizTimer=null;
 function makeQuiz(){
   clearTimeout(quizTimer);
-  const pool=wrongDeck.length?wrongDeck:HANJA_DATA;
+  const pool=quizPool();
+  $("quizOptions").innerHTML="";
+  $("quizFeedback").textContent="";
+  if(!pool.length){
+    quizAnswer=null;
+    $("quizBadge").classList.add("hidden");
+    $("quizPrompt").textContent="—";
+    $("quizFeedback").textContent="출제할 한자가 없어요. 필터를 바꾸거나 '외운 한자 제외'를 꺼 보세요.";
+    return;
+  }
   quizAnswer=pool[Math.floor(Math.random()*pool.length)];
   const distractors=shuffle(HANJA_DATA.filter(x=>x[0]!==quizAnswer[0])).slice(0,3);
   const options=shuffle([quizAnswer,...distractors]);
+  $("quizBadge").classList.toggle("hidden",quizAnswer[2]!==1);
   $("quizPrompt").textContent=quizReverse?quizAnswer[1]:quizAnswer[0];
-  $("quizOptions").innerHTML="";
-  $("quizFeedback").textContent="";
   options.forEach(item=>{
     const b=document.createElement("button");b.className="option";
     b.textContent=quizReverse?item[0]:item[1];
@@ -381,7 +435,7 @@ function renderWrong(){
   saved.wrong.forEach(h=>{
     const item=HANJA_DATA.find(x=>x[0]===h);if(!item)return;
     const row=document.createElement("div");row.className="wrong-item";
-    row.innerHTML=`<strong>${item[0]}</strong><span>${item[1]}</span>`;
+    row.innerHTML=`<div><strong>${item[0]}</strong>${item[2]===1?'<span class="badge">읽기</span>':''}</div><span>${item[1]}</span>`;
     list.appendChild(row);
   });
 }
@@ -390,4 +444,6 @@ $("retryWrongBtn").onclick=()=>{
   if(!wrongDeck.length){$("wrongList").innerHTML='<p class="empty">복습할 오답이 없습니다.</p>';return;}
   showView("quizView");makeQuiz();
 };
-renderLearn();makeQuiz();renderWrong();
+
+deck=filtered();
+renderLearn();makeQuiz();renderWrong();renderProgress();

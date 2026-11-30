@@ -3,17 +3,27 @@ body{background:#f4f7fb;min-height:100vh;color:#263238}
 header{text-align:center;padding:28px 15px 20px}
 header h1{font-size:32px;margin-bottom:8px}
 header p{font-size:16px;color:#667}
+.status{max-width:760px;margin:0 auto 14px;padding:0 16px}
+.status-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.status select{border:1px solid #dce5df;border-radius:10px;padding:9px 10px;font-size:15px;font-weight:700;background:#fff;color:#43515b}
+#progressText{font-weight:700;color:#315f49;font-size:15px}
+.progress{height:10px;background:#e2e8ef;border-radius:999px;overflow:hidden}
+#progressFill{height:100%;width:0;background:#527d62;transition:width .3s}
+.chk{font-size:14px;cursor:pointer;white-space:nowrap}
 .tabs{display:flex;gap:8px;max-width:760px;margin:0 auto;padding:0 16px}
 .tab{flex:1;border:0;border-radius:12px 12px 0 0;padding:15px 8px;background:#e2e8ef;color:#52606d;font-size:16px;font-weight:700;cursor:pointer}
 .tab.active{background:#fff;color:#315f49}
 main{max-width:760px;margin:0 auto 30px;padding:0 16px}
 .view{display:none;background:#fff;border-radius:0 0 20px 20px;padding:20px;min-height:440px;box-shadow:0 6px 18px rgba(0,0,0,.07)}
 .view.active{display:block}
-.toolbar,.navigation{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px;color:#667;font-weight:700}
+.toolbar,.navigation{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px;color:#667;font-weight:700}
 .study-card{background:#f8faf9;border:1px solid #e6ece8;border-radius:20px;padding:30px 18px;text-align:center}
 .hanja{font-family:"Noto Serif CJK KR","Batang",serif;font-size:clamp(90px,20vw,150px);line-height:1.35;color:#243a30}
 .reading{font-size:28px;font-weight:700;color:#315f49;margin:8px 0 20px}
 .hidden{visibility:hidden}
+.badge-row{height:28px}
+.badge{display:inline-block;background:#e6edfb;color:#37589c;border-radius:999px;padding:3px 12px;font-size:14px;font-weight:700}
+.wrong-item .badge{font-size:12px;padding:2px 8px;margin-left:8px;vertical-align:middle}
 .primary,.sub-btn,.good,.again{border:0;border-radius:12px;padding:13px 20px;font-size:16px;font-weight:700;cursor:pointer}
 .primary{background:#527d62;color:#fff;margin-top:18px;min-width:150px}
 .sub-btn{background:#edf1f4;color:#43515b}

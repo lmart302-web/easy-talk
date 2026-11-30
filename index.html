@@ -12,19 +12,33 @@
   <p>쓰기·읽기 배정 한자를 익혀보세요</p>
 </header>
 
+<section class="status">
+  <div class="status-top">
+    <select id="filterSel">
+      <option value="all">전체 (쓰기+읽기)</option>
+      <option value="write">쓰기 한자만</option>
+      <option value="read">읽기 한자만</option>
+      <option value="unknown">못 외운 것만</option>
+    </select>
+    <span id="progressText">암기 0 / 0</span>
+  </div>
+  <div class="progress"><div id="progressFill"></div></div>
+</section>
+
 <nav class="tabs">
-  <button class="tab active" data-view="learnView">한자 학습</button>
-  <button class="tab" data-view="quizView">한자 퀴즈</button>
+  <button class="tab active" data-view="quizView">한자 퀴즈</button>
+  <button class="tab" data-view="learnView">한자 학습</button>
   <button class="tab" data-view="wrongView">오답 복습</button>
 </nav>
 
 <main>
-  <section id="learnView" class="view active">
+  <section id="learnView" class="view">
     <div class="toolbar">
       <span id="learnCount">학습 1 / 0</span>
       <button id="shuffleBtn" class="sub-btn">순서 섞기</button>
     </div>
     <article class="study-card">
+      <div class="badge-row"><span class="badge hidden" id="learnBadge">읽기</span></div>
       <div class="hanja" id="learnHanja">價</div>
       <div class="reading hidden" id="learnReading">값 가</div>
       <button id="showReadingBtn" class="primary">훈음 보기</button>
@@ -40,12 +54,14 @@
     <p class="saved-info" id="memoryInfo"></p>
   </section>
 
-  <section id="quizView" class="view">
+  <section id="quizView" class="view active">
     <div class="toolbar">
       <span>정답을 선택하세요</span>
+      <label class="chk"><input type="checkbox" id="excludeKnown" checked> 외운 한자 제외</label>
       <button id="quizModeBtn" class="sub-btn">한자 → 훈음</button>
     </div>
     <article class="study-card quiz-card">
+      <div class="badge-row"><span class="badge hidden" id="quizBadge">읽기</span></div>
       <div class="hanja" id="quizPrompt">價</div>
       <div id="quizOptions" class="options"></div>
       <p id="quizFeedback" class="feedback"></p>
