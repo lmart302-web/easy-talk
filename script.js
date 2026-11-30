@@ -413,10 +413,14 @@ function makeQuiz(){
       if(item[0]===quizAnswer[0]){
         b.classList.add("correct");$("quizFeedback").textContent="정답입니다!";
         saved.wrong=saved.wrong.filter(x=>x!==quizAnswer[0]);
+        if(!saved.known.includes(quizAnswer[0]))saved.known.push(quizAnswer[0]);
+        renderProgress();
         quizTimer=setTimeout(makeQuiz,800);
       }else{
         b.classList.add("wrong");$("quizFeedback").textContent=`오답! 정답은 ${quizReverse?quizAnswer[0]:quizAnswer[1]} 입니다.`;
         if(!saved.wrong.includes(quizAnswer[0]))saved.wrong.push(quizAnswer[0]);
+        saved.known=saved.known.filter(x=>x!==quizAnswer[0]);
+        renderProgress();
         const right=[...document.querySelectorAll(".option")].find(x=>x.textContent===(quizReverse?quizAnswer[0]:quizAnswer[1]));
         if(right)right.classList.add("correct");
       }
