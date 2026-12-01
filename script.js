@@ -379,8 +379,8 @@ function applyFilter(){
   renderLearn(); makeQuiz(); renderProgress();
 }
 document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>showView(t.dataset.view)));
-$("filterSel").onchange=e=>{filter=e.target.value;applyFilter();};
-$("excludeKnown").onchange=e=>{excludeKnown=e.target.checked;wrongDeck=[];makeQuiz();};
+$("filterSel").onchange=e=>{filter=e.target.value;e.target.blur();applyFilter();};
+$("excludeKnown").onchange=e=>{e.target.blur();excludeKnown=e.target.checked;wrongDeck=[];makeQuiz();};
 $("showReadingBtn").onclick=()=>{$("learnReading").classList.remove("hidden");$("showReadingBtn").textContent="훈음 확인 완료";};
 $("memorizedBtn").onclick=()=>markKnown(true);
 $("reviewBtn").onclick=()=>markKnown(false);
@@ -390,6 +390,7 @@ $("shuffleBtn").onclick=()=>{shuffle(deck);index=0;renderLearn();};
 
 function makeQuiz(){
   clearTimeout(quizTimer);
+  document.querySelector(".quiz-card").classList.toggle("reverse",quizReverse);
   const pool=quizPool();
   $("quizOptions").innerHTML="";
   $("quizFeedback").textContent="";
@@ -405,10 +406,11 @@ function makeQuiz(){
   const options=shuffle([quizAnswer,...distractors]);
   $("quizBadge").classList.toggle("hidden",quizAnswer[2]!==1);
   $("quizPrompt").textContent=quizReverse?quizAnswer[1]:quizAnswer[0];
-  options.forEach(item=>{
-    const b=document.createElement("button");b.className="option";
+  options.forEach((item,i)=>{
+    const b=document.createElement("button");b.className="option";b.dataset.n=i+1;
     b.textContent=quizReverse?item[0]:item[1];
     b.onclick=()=>{
+      b.blur();
       document.querySelectorAll(".option").forEach(x=>x.disabled=true);
       if(item[0]===quizAnswer[0]){
         b.classList.add("correct");$("quizFeedback").textContent="정답입니다!";
@@ -429,6 +431,23 @@ function makeQuiz(){
     $("quizOptions").appendChild(b);
   });
 }
+// 키보드: 퀴즈 화면에서 1~4 = 보기 선택, 스페이스 = 다음 문제
+function quizActive(){return $("quizView").classList.contains("active");}
+document.addEventListener("keydown",e=>{
+  if(!quizActive()||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key>="1"&&e.key<="4"){
+    const b=document.querySelectorAll(".option")[Number(e.key)-1];
+    if(b&&!b.disabled)b.click();
+    e.preventDefault();
+  }else if(e.code==="Space"||e.key===" "){
+    e.preventDefault();
+    if(e.repeat)return;
+    makeQuiz();
+  }
+});
+document.addEventListener("keyup",e=>{
+  if(quizActive()&&(e.code==="Space"||e.key===" "))e.preventDefault();
+});
 $("quizModeBtn").onclick=()=>{quizReverse=!quizReverse;$("quizModeBtn").textContent=quizReverse?"훈음 → 한자":"한자 → 훈음";makeQuiz();};
 $("nextQuizBtn").onclick=makeQuiz;
 
