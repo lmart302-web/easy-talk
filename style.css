@@ -17,7 +17,7 @@ main{max-width:760px;margin:0 auto 30px;padding:0 16px}
 .view{display:none;background:#fff;border-radius:0 0 20px 20px;padding:20px;min-height:440px;box-shadow:0 6px 18px rgba(0,0,0,.07)}
 .view.active{display:block}
 .toolbar,.navigation{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px;color:#667;font-weight:700}
-.study-card{background:#f8faf9;border:1px solid #e6ece8;border-radius:20px;padding:30px 18px;text-align:center}
+.study-card{position:relative;background:#f8faf9;border:1px solid #e6ece8;border-radius:20px;padding:30px 18px;text-align:center}
 .hanja{font-family:"Noto Serif CJK KR","Batang",serif;font-size:clamp(90px,20vw,150px);line-height:1.35;color:#243a30}
 .reading{font-size:28px;font-weight:700;color:#315f49;margin:8px 0 20px}
 .hidden{visibility:hidden}
@@ -46,5 +46,8 @@ main{max-width:760px;margin:0 auto 30px;padding:0 16px}
 .wrong-list{display:grid;gap:8px}
 .wrong-item{display:flex;justify-content:space-between;align-items:center;padding:13px;background:#f7f9f8;border-radius:10px}
 .wrong-item strong{font-size:25px}
+.fav-btn{position:absolute;top:10px;right:12px;border:0;background:none;font-size:34px;line-height:1;color:#b8c2bc;cursor:pointer;padding:4px 8px}
+.fav-btn.on{color:#e8a317}
+.wrong-item .fav-btn{position:static;font-size:26px;padding:0 4px}
 .empty{text-align:center;color:#889;padding:60px 10px}
 @media(max-width:520px){header h1{font-size:27px}.view{padding:14px}.tab{font-size:14px;padding:13px 4px}.study-card{padding:22px 12px}.memory-actions{gap:7px}.good,.again{padding:12px 8px;font-size:14px}}

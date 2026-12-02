@@ -304,13 +304,14 @@ const HANJA_DATA = [
 const $ = id => document.getElementById(id);
 const STORE_KEY = "level2HanjaStudy_v1";
 let saved = JSON.parse(localStorage.getItem(STORE_KEY) || '{"known":[],"wrong":[]}');
-let filter = "all";          // all | write | read | unknown
+let filter = "all";          // all | write | read | unknown | fav
 let excludeKnown = true;     // 퀴즈에서 외운 한자 제외
 let deck = [];
 let index = 0;
 let quizReverse = false;
 let quizAnswer = null;
 let wrongDeck = [];
+saved.fav = saved.fav || [];
 let quizTimer = null;
 
 function save(){ localStorage.setItem(STORE_KEY, JSON.stringify(saved)); }
@@ -319,7 +320,7 @@ function current(){ return deck[index]; }
 
 // 쓰기/읽기 구분만 적용한 목록
 function byType(){
-  return HANJA_DATA.filter(x=>filter==="write"?x[2]===0:filter==="read"?x[2]===1:true);
+  return HANJA_DATA.filter(x=>filter==="write"?x[2]===0:filter==="read"?x[2]===1:filter==="fav"?saved.fav.includes(x[0]):true);
 }
 // 필터 전체 적용 목록 (학습용)
 function filtered(){
@@ -344,6 +345,7 @@ function renderProgress(){
 
 function renderLearn(){
   const item=current();
+  renderStars();
   if(!item){
     $("learnHanja").textContent="—";
     $("learnReading").textContent="";
@@ -372,7 +374,45 @@ function showView(id){
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===id));
   document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.view===id));
   if(id==="wrongView")renderWrong();
+  if(id==="favView")renderFav();
 }
+// 즐겨찾기
+function setStar(btn,item){
+  btn.classList.toggle("hidden",!item);
+  if(!item)return;
+  const on=saved.fav.includes(item[0]);
+  btn.textContent=on?"★":"☆";
+  btn.classList.toggle("on",on);
+}
+function renderStars(){ setStar($("learnFav"),current()); setStar($("quizFav"),quizAnswer); }
+function toggleFav(item){
+  if(!item)return;
+  const h=item[0];
+  saved.fav=saved.fav.includes(h)?saved.fav.filter(x=>x!==h):[...saved.fav,h];
+  save(); renderStars(); renderProgress();
+  if($("favView").classList.contains("active"))renderFav();
+}
+function renderFav(){
+  const list=$("favList");list.innerHTML="";
+  $("favCount").textContent=`즐겨찾기 ${saved.fav.length}개`;
+  if(!saved.fav.length){list.innerHTML='<p class="empty">학습·퀴즈 카드의 ☆를 눌러 추가해 보세요.</p>';return;}
+  saved.fav.forEach(h=>{
+    const item=HANJA_DATA.find(x=>x[0]===h);if(!item)return;
+    const row=document.createElement("div");row.className="wrong-item";
+    row.innerHTML=`<div><strong>${item[0]}</strong>${item[2]===1?'<span class="badge">읽기</span>':''}</div><span>${item[1]}</span>`;
+    const b=document.createElement("button");b.className="fav-btn on";b.textContent="★";b.title="즐겨찾기 해제";
+    b.onclick=()=>toggleFav(item);
+    row.appendChild(b);
+    list.appendChild(row);
+  });
+}
+$("learnFav").onclick=()=>toggleFav(current());
+$("quizFav").onclick=e=>{e.currentTarget.blur();toggleFav(quizAnswer);};
+$("favQuizBtn").onclick=()=>{
+  if(!saved.fav.length)return;
+  filter="fav";$("filterSel").value="fav";applyFilter();showView("quizView");
+};
+
 function applyFilter(){
   wrongDeck=[];
   deck=filtered(); index=0;
@@ -396,12 +436,14 @@ function makeQuiz(){
   $("quizFeedback").textContent="";
   if(!pool.length){
     quizAnswer=null;
+    renderStars();
     $("quizBadge").classList.add("hidden");
     $("quizPrompt").textContent="—";
     $("quizFeedback").textContent="출제할 한자가 없어요. 필터를 바꾸거나 '외운 한자 제외'를 꺼 보세요.";
     return;
   }
   quizAnswer=pool[Math.floor(Math.random()*pool.length)];
+  renderStars();
   const distractors=shuffle(HANJA_DATA.filter(x=>x[0]!==quizAnswer[0])).slice(0,3);
   const options=shuffle([quizAnswer,...distractors]);
   $("quizBadge").classList.toggle("hidden",quizAnswer[2]!==1);
@@ -439,6 +481,8 @@ document.addEventListener("keydown",e=>{
     const b=document.querySelectorAll(".option")[Number(e.key)-1];
     if(b&&!b.disabled)b.click();
     e.preventDefault();
+  }else if(e.code==="KeyF"){
+    e.preventDefault();toggleFav(quizAnswer);
   }else if(e.code==="Space"||e.key===" "){
     e.preventDefault();
     if(e.repeat)return;
@@ -469,4 +513,4 @@ $("retryWrongBtn").onclick=()=>{
 };
 
 deck=filtered();
-renderLearn();makeQuiz();renderWrong();renderProgress();
+renderLearn();makeQuiz();renderWrong();renderFav();renderProgress();

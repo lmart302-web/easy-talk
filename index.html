@@ -19,6 +19,7 @@
       <option value="write">쓰기 한자만</option>
       <option value="read">읽기 한자만</option>
       <option value="unknown">못 외운 것만</option>
+      <option value="fav">★ 즐겨찾기만</option>
     </select>
     <span id="progressText">암기 0 / 0</span>
   </div>
@@ -28,6 +29,7 @@
 <nav class="tabs">
   <button class="tab active" data-view="quizView">한자 퀴즈</button>
   <button class="tab" data-view="learnView">한자 학습</button>
+  <button class="tab" data-view="favView">★ 즐겨찾기</button>
   <button class="tab" data-view="wrongView">오답 복습</button>
 </nav>
 
@@ -38,6 +40,7 @@
       <button id="shuffleBtn" class="sub-btn">순서 섞기</button>
     </div>
     <article class="study-card">
+      <button class="fav-btn" id="learnFav" title="즐겨찾기">☆</button>
       <div class="badge-row"><span class="badge hidden" id="learnBadge">읽기</span></div>
       <div class="hanja" id="learnHanja">價</div>
       <div class="reading hidden" id="learnReading">값 가</div>
@@ -61,12 +64,21 @@
       <button id="quizModeBtn" class="sub-btn">한자 → 훈음</button>
     </div>
     <article class="study-card quiz-card">
+      <button class="fav-btn" id="quizFav" title="즐겨찾기 (F키)">☆</button>
       <div class="badge-row"><span class="badge hidden" id="quizBadge">읽기</span></div>
       <div class="hanja" id="quizPrompt">價</div>
       <div id="quizOptions" class="options"></div>
       <p id="quizFeedback" class="feedback"></p>
       <button id="nextQuizBtn" class="primary">다음 문제</button>
     </article>
+  </section>
+
+  <section id="favView" class="view">
+    <div class="toolbar">
+      <span id="favCount">즐겨찾기 0개</span>
+      <button id="favQuizBtn" class="sub-btn">즐겨찾기로 퀴즈</button>
+    </div>
+    <div id="favList" class="wrong-list"></div>
   </section>
 
   <section id="wrongView" class="view">
