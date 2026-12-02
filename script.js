@@ -304,7 +304,7 @@ const HANJA_DATA = [
 const $ = id => document.getElementById(id);
 const STORE_KEY = "level2HanjaStudy_v1";
 let saved = JSON.parse(localStorage.getItem(STORE_KEY) || '{"known":[],"wrong":[]}');
-let filter = "all";          // all | write | read | unknown | fav
+let filter = "write";          // all | write | read | unknown | fav
 let excludeKnown = true;     // 퀴즈에서 외운 한자 제외
 let deck = [];
 let index = 0;
@@ -512,5 +512,6 @@ $("retryWrongBtn").onclick=()=>{
   showView("quizView");makeQuiz();
 };
 
+$("filterSel").value=filter;
 deck=filtered();
 renderLearn();makeQuiz();renderWrong();renderFav();renderProgress();
