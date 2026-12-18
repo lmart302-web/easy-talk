@@ -304,7 +304,7 @@ const HANJA_DATA = [
 const $ = id => document.getElementById(id);
 const STORE_KEY = "level2HanjaStudy_v1";
 let saved = JSON.parse(localStorage.getItem(STORE_KEY) || '{"known":[],"wrong":[]}');
-let filter = "write";          // all | write | read | unknown | fav
+let filter = "all";          // all | write | read | unknown | fav
 let excludeKnown = true;     // 퀴즈에서 외운 한자 제외
 let deck = [];
 let index = 0;
@@ -373,8 +373,7 @@ function markKnown(known){
 function showView(id){
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===id));
   document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.view===id));
-  if(id==="wrongView")renderWrong();
-  if(id==="favView")renderFav();
+  if(id==="reviewView"){renderFav();renderWrong();}
 }
 // 즐겨찾기
 function setStar(btn,item){
@@ -390,7 +389,7 @@ function toggleFav(item){
   const h=item[0];
   saved.fav=saved.fav.includes(h)?saved.fav.filter(x=>x!==h):[...saved.fav,h];
   save(); renderStars(); renderProgress();
-  if($("favView").classList.contains("active"))renderFav();
+  if($("reviewView").classList.contains("active"))renderFav();
 }
 function renderFav(){
   const list=$("favList");list.innerHTML="";
@@ -475,22 +474,24 @@ function makeQuiz(){
 }
 // 키보드: 퀴즈 화면에서 1~4 = 보기 선택, 스페이스 = 다음 문제
 function quizActive(){return $("quizView").classList.contains("active");}
+function practiceActive(){return $("typesView").classList.contains("active")&&!$("practicePanel").hidden;}
 document.addEventListener("keydown",e=>{
-  if(!quizActive()||e.ctrlKey||e.metaKey||e.altKey)return;
+  const pa=practiceActive();
+  if((!quizActive()&&!pa)||e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.key>="1"&&e.key<="4"){
-    const b=document.querySelectorAll(".option")[Number(e.key)-1];
+    const b=document.querySelectorAll(pa?".p-option":".option")[Number(e.key)-1];
     if(b&&!b.disabled)b.click();
     e.preventDefault();
-  }else if(e.code==="KeyF"){
+  }else if(e.code==="KeyF"&&!pa){
     e.preventDefault();toggleFav(quizAnswer);
   }else if(e.code==="Space"||e.key===" "){
     e.preventDefault();
     if(e.repeat)return;
-    makeQuiz();
+    pa?makePractice():makeQuiz();
   }
 });
 document.addEventListener("keyup",e=>{
-  if(quizActive()&&(e.code==="Space"||e.key===" "))e.preventDefault();
+  if((quizActive()||practiceActive())&&(e.code==="Space"||e.key===" "))e.preventDefault();
 });
 $("quizModeBtn").onclick=()=>{quizReverse=!quizReverse;$("quizModeBtn").textContent=quizReverse?"훈음 → 한자":"한자 → 훈음";makeQuiz();};
 $("nextQuizBtn").onclick=makeQuiz;
@@ -512,6 +513,5 @@ $("retryWrongBtn").onclick=()=>{
   showView("quizView");makeQuiz();
 };
 
-$("filterSel").value=filter;
 deck=filtered();
 renderLearn();makeQuiz();renderWrong();renderFav();renderProgress();
