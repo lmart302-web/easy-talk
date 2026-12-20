@@ -494,16 +494,17 @@ document.addEventListener("keydown",e=>{
 document.addEventListener("keyup",e=>{
   if((quizActive()||practiceActive())&&(e.code==="Space"||e.key===" "))e.preventDefault();
 });
-// 리모컨 모드: 켜 두면 퀴즈/연습 화면 어디를 눌러도(리모컨 클릭·터치 모두) 다음 문제로 넘어감.
+// 리모컨 모드: 리모컨 클릭은 폰에서 "pen" 입력으로 들어옴. 켜 두면 pen 클릭만 다음 문제로 넘어가고,
+// 손가락 터치·마우스는 그대로 보기 선택으로 동작함.
 let remoteMode=localStorage.getItem("hanjaRemote")==="1", lastPtr="";
 function renderRemote(){
   $("remoteBtn").textContent=`리모컨 모드: ${remoteMode?"켜짐":"꺼짐"}`;
   $("remoteBtn").classList.toggle("on",remoteMode);
 }
 $("remoteBtn").onclick=()=>{remoteMode=!remoteMode;localStorage.setItem("hanjaRemote",remoteMode?"1":"0");renderRemote();};
-document.addEventListener("pointerdown",e=>{lastPtr=e.pointerType;$("ptrInfo").textContent=` · 마지막 입력: ${e.pointerType||"알 수 없음"}`;},true);
+document.addEventListener("pointerdown",e=>{lastPtr=e.pointerType;},true);
 document.addEventListener("click",e=>{
-  if(!remoteMode)return;
+  if(!remoteMode||lastPtr!=="pen")return;
   const t=e.target;
   if(!t.closest("#quizView,#practicePanel"))return;
   if(t.closest(".toolbar,.fav-btn,#remoteBtn"))return;
