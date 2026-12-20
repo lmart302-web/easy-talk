@@ -71,3 +71,6 @@ main{max-width:760px;margin:0 auto 30px;padding:0 16px}
 .type-act{padding:9px 14px;font-size:14px}
 .type-slot .study-card{margin-top:12px}
 .study-card .toolbar{margin-bottom:10px}
+.keyinfo{max-width:760px;margin:0 auto 24px;padding:0 16px;text-align:center;color:#9aa8a0;font-size:13px}
+.keyinfo small{display:block;margin-top:8px}
+.sub-btn.on{background:#527d62;color:#fff}

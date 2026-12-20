@@ -475,6 +475,7 @@ function makeQuiz(){
 // 키보드: 퀴즈 화면에서 1~4 = 보기 선택, 스페이스 = 다음 문제
 function quizActive(){return $("quizView").classList.contains("active");}
 function practiceActive(){return $("typesView").classList.contains("active")&&!$("practicePanel").hidden;}
+const NEXT_KEYS=["ArrowRight","ArrowDown","PageDown","Enter"];
 document.addEventListener("keydown",e=>{
   const pa=practiceActive();
   if((!quizActive()&&!pa)||e.ctrlKey||e.metaKey||e.altKey)return;
@@ -484,7 +485,7 @@ document.addEventListener("keydown",e=>{
     e.preventDefault();
   }else if(e.code==="KeyF"&&!pa){
     e.preventDefault();toggleFav(quizAnswer);
-  }else if(e.code==="Space"||e.key===" "){
+  }else if(e.code==="Space"||e.key===" "||NEXT_KEYS.includes(e.key)){
     e.preventDefault();
     if(e.repeat)return;
     pa?makePractice():makeQuiz();
@@ -493,6 +494,22 @@ document.addEventListener("keydown",e=>{
 document.addEventListener("keyup",e=>{
   if((quizActive()||practiceActive())&&(e.code==="Space"||e.key===" "))e.preventDefault();
 });
+// 리모컨 모드: 마우스형 리모컨(포인터 클릭)이면 퀴즈/연습 화면 어디를 클릭해도 다음 문제. 손가락 터치는 그대로.
+let remoteMode=localStorage.getItem("hanjaRemote")==="1", lastPtr="";
+function renderRemote(){
+  $("remoteBtn").textContent=`리모컨 모드: ${remoteMode?"켜짐":"꺼짐"}`;
+  $("remoteBtn").classList.toggle("on",remoteMode);
+}
+$("remoteBtn").onclick=()=>{remoteMode=!remoteMode;localStorage.setItem("hanjaRemote",remoteMode?"1":"0");renderRemote();};
+document.addEventListener("pointerdown",e=>{lastPtr=e.pointerType;},true);
+document.addEventListener("click",e=>{
+  if(!remoteMode||lastPtr!=="mouse")return;
+  const t=e.target;
+  if(!t.closest("#quizView,#practicePanel"))return;
+  if(t.closest(".toolbar,.fav-btn,#remoteBtn"))return;
+  e.preventDefault();e.stopPropagation();
+  if(practiceActive())makePractice();else if(quizActive())makeQuiz();
+},true);
 $("quizModeBtn").onclick=()=>{quizReverse=!quizReverse;$("quizModeBtn").textContent=quizReverse?"훈음 → 한자":"한자 → 훈음";makeQuiz();};
 $("nextQuizBtn").onclick=makeQuiz;
 
@@ -515,4 +532,4 @@ $("retryWrongBtn").onclick=()=>{
 
 $("filterSel").value=filter;
 deck=filtered();
-renderLearn();makeQuiz();renderWrong();renderFav();renderProgress();
+renderLearn();makeQuiz();renderWrong();renderFav();renderProgress();renderRemote();
